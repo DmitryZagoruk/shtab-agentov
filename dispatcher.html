@@ -288,10 +288,21 @@
   });
 
   /* ---------- старт: initData из адреса, который Telegram передал в Apps Script ---------- */
+  /* Значение параметра Telegram из адреса. Apps Script может отдать адрес уже раскодированным:
+     тогда внутри tgWebAppData видны «=» и «&», и URLSearchParams режет его на части.
+     Поэтому берём кусок до следующего параметра tgWebApp… и раскодируем, только если он ещё закодирован. */
+  function tgParam(h, name){
+    var m = new RegExp('(?:^|&)' + name + '=(.*?)(?=&tgWebApp[A-Za-z]+=|$)').exec(h);
+    if (!m) return '';
+    var v = m[1];
+    if (v.indexOf('=') < 0 && /%3D/i.test(v)) { try { v = decodeURIComponent(v); } catch(e){} }
+    else if (/^%7B/i.test(v)) { try { v = decodeURIComponent(v); } catch(e){} }
+    return v;
+  }
   function start(hash){
-    var p = new URLSearchParams(String(hash || '').replace(/^#/, ''));
-    initData = p.get('tgWebAppData') || '';
-    var theme = parse(p.get('tgWebAppThemeParams') || '');
+    var h = String(hash || '').replace(/^#/, '');
+    initData = tgParam(h, 'tgWebAppData');
+    var theme = parse(tgParam(h, 'tgWebAppThemeParams'));
     if (theme && theme.bg_color){
       var r = document.documentElement.style;
       r.setProperty('--bg', theme.secondary_bg_color || theme.bg_color);
