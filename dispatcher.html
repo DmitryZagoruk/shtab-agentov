@@ -66,6 +66,16 @@
     padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none;gap:8px;align-items:flex-end}
   .composer.on{display:flex}
   .composer textarea{min-height:42px;max-height:140px}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:10px 0 2px;padding:10px;border-radius:10px;
+    background:var(--bg);border:1px dashed var(--line)}
+  .flow .blk{font-size:12px;font-weight:600;padding:5px 8px;border-radius:7px;background:var(--card);border:1px solid var(--line);
+    white-space:nowrap}
+  .flow .blk.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .flow .blk.you{border-color:var(--warn);color:var(--warn)}
+  .flow .blk.on.you{background:var(--warn);color:#fff}
+  .flow .step{display:inline-flex;align-items:center;white-space:nowrap}
+  .flow .arr{width:16px;height:2px;background:var(--line);position:relative;margin:0 3px}
+  .flow .arr:after{content:"";position:absolute;right:-1px;top:-3px;border:4px solid transparent;border-left-color:var(--line);border-right:0}
   .err{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:none}
   .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
     padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -110,6 +120,26 @@
   function hideErr(){ $('err').style.display = 'none'; }
   function parse(s){ try { return JSON.parse(s); } catch(e){ return null; } }
 
+  /* Схема задания: колонка «Схема» — блоки через «→», текущий отмечен «*», шаг владельца — «Ты».
+     Пусто — схема по типу карточки. */
+  var DEF_FLOW = {
+    'вход': 'Агент упёрся во вход → *Ты входишь → Агент продолжает → Результат на доске',
+    'решение': 'Диспетчер спрашивает → *Твой выбор → Диспетчер действует → Итог в сводке',
+    'интервью': 'Вопросы → *Твои ответы → Диспетчер решает → Задачи на доске',
+    'сообщение': 'Твоё сообщение → Смена диспетчера → Задачи агентам → Ответ здесь'
+  };
+  function flow(x){
+    var src = x['Схема'] || DEF_FLOW[x['Тип']] || '';
+    if (!src) return '';
+    var done = x['Статус'] !== 'новое';
+    var parts = src.split(/\s*→\s*/);
+    return '<div class="flow">' + parts.map(function(p, i){
+      var on = /^\*/.test(p) && !done; p = p.replace(/^\*/, '');
+      var you = /^(Ты|Твой|Твои|Твоё)(\s|$)/.test(p);
+      return '<span class="step">' + (i ? '<span class="arr"></span>' : '') + '<span class="blk' + (on ? ' on' : '') + (you ? ' you' : '') + '">' + esc(p) + '</span></span>';
+    }).join('') + '</div>';
+  }
+
   function call(action, payload, done){
     hideErr();
     google.script.run
@@ -137,7 +167,7 @@
     var h = '<div class="card' + (isOpen ? '' : ' done') + '"><div class="meta">' +
       '<span class="kind' + (login ? ' login' : '') + '">' + (login ? 'Нужен вход' : 'Решение') + '</span>' +
       (x['Задача'] ? '<span class="task">' + esc(x['Задача']) + '</span>' : '') +
-      '<span>' + esc(x['Создано']) + '</span></div><div class="text">' + link(x['Текст']) + '</div>';
+      '<span>' + esc(x['Создано']) + '</span></div><div class="text">' + link(x['Текст']) + '</div>' + flow(x);
     if (isOpen){
       h += '<div class="btns">' + opts.map(function(o, i){
         return '<button class="btn' + (i === 0 ? ' main' : '') + '" data-dec="' + esc(x['ID']) + '" data-val="' + esc(o) + '">' + esc(o) + '</button>';
@@ -167,7 +197,7 @@
     var h = '<div class="card" data-int="' + id + '"><div class="meta"><span class="kind">Вопросы</span>' +
       (x['Задача'] ? '<span class="task">' + esc(x['Задача']) + '</span>' : '') + '<span>' + esc(x['Создано']) + '</span></div>' +
       '<div class="text"><b>' + esc(spec.title || x['Текст']) + '</b></div>' +
-      (spec.title && x['Текст'] ? '<div class="text" style="margin-top:4px">' + link(x['Текст']) + '</div>' : '');
+      (spec.title && x['Текст'] ? '<div class="text" style="margin-top:4px">' + link(x['Текст']) + '</div>' : '') + flow(x);
     (spec.questions || []).forEach(function(q, qi){
       var type = q.multi ? 'checkbox' : 'radio';
       h += '<div class="q"><h3>' + esc(q.q) + '</h3><div class="hint">' + (q.multi ? 'Можно несколько' : 'Один вариант') + '</div>';
@@ -203,6 +233,7 @@
       var st = me ? (x['Статус'] === 'новое' ? 'ждёт смены' : 'принято') : '';
       h += '<div class="msg ' + (me ? 'me' : 'ai') + '">' + link(x['Текст']) +
         (x['Задача'] ? '\n<b>Задачи: ' + esc(x['Задача']) + '</b>' : '') +
+        (!me && x['Схема'] ? flow(x) : '') +
         '<div class="m">' + esc(x['Создано']) + (st ? ' · ' + st : '') + '</div></div>';
     });
     $('chatlist').innerHTML = h;
