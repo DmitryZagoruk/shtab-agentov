@@ -16,6 +16,8 @@ const SHEET = 'Диспетчер';
 const HEAD = ['ID', 'Создано', 'От', 'Тип', 'Задача', 'Текст', 'Варианты', 'Ответ', 'Ответил', 'Статус', 'В ответ на', 'Пинг'];
 const PAGE_RAW = 'https://raw.githubusercontent.com/DmitryZagoruk/shtab-agentov/main/dispatcher.html';
 const TZ = 'Europe/Moscow';
+// Рабочий адрес веб-приложения (/exec). Из редактора getUrl() отдаёт тестовый /dev, поэтому адрес задан явно.
+const WEB_URL = 'https://script.google.com/macros/s/AKfycbzKgWeNibbX4tyFLAZwOQHpX4TdapAcA5lGCVN3MMXhLqafEKcLZNiPrSDnTI9Gyyd4/exec';
 
 /* ---------- страница ---------- */
 
@@ -199,7 +201,7 @@ function ping() {
   const res = tg_('sendMessage', {
     chat_id: own,
     text: 'Диспетчер: ' + fresh.length + ' нов. для вас\n\n' + lines.join('\n') + more,
-    reply_markup: { inline_keyboard: [[{ text: 'Открыть Диспетчер', web_app: { url: ScriptApp.getService().getUrl() } }]] }
+    reply_markup: { inline_keyboard: [[{ text: 'Открыть Диспетчер', web_app: { url: WEB_URL } }]] }
   });
   if (!res.ok) { console.log('Пинг не ушёл: ' + JSON.stringify(res)); return; }
   const stamp = now_();
@@ -209,8 +211,7 @@ function ping() {
 /** Один раз после развёртывания: лист, кнопка меню бота, описание и триггер пингов. */
 function setup() {
   sheet_();
-  const url = ScriptApp.getService().getUrl();
-  if (!url) throw new Error('Сначала разверните веб-приложение (Развернуть → Новое развёртывание)');
+  const url = WEB_URL;
   const out = [];
   out.push('Адрес приложения: ' + url);
   out.push('Кнопка меню: ' + JSON.stringify(tg_('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Диспетчер', web_app: { url: url } } })));
