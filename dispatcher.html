@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Диспетчер ИЮР</title>
+<style>
+  :root{
+    --bg:#f4f2ee; --card:#ffffff; --ink:#1d1d1b; --muted:#77736b; --line:#e4e0d8;
+    --accent:#1f5f4a; --accent-ink:#ffffff; --soft:#e7f0ec; --warn:#b4541c; --warn-soft:#f8e9df;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#141513; --card:#1e201d; --ink:#ecebe6; --muted:#9a978e; --line:#2d2f2b;
+      --accent:#5fb38f; --accent-ink:#0f1a15; --soft:#1f2c26; --warn:#e08a55; --warn-soft:#2e231c; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 0}
+  .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  h1{font-size:19px;margin:0;letter-spacing:-.01em;white-space:nowrap}
+  .stamp{font-size:12px;color:var(--muted);white-space:nowrap}
+  nav{display:flex;gap:6px;margin:12px 0 0;border-bottom:1px solid var(--line)}
+  nav button{flex:1;appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-weight:600;
+    padding:10px 4px 11px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  nav button.on{color:var(--ink);border-bottom-color:var(--accent)}
+  .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--warn);
+    color:#fff;font-size:11px;line-height:18px;text-align:center;vertical-align:1px}
+  main{padding:14px 16px 120px}
+  .empty{color:var(--muted);text-align:center;padding:40px 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:0 0 12px}
+  .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .kind{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:11px;padding:2px 7px;border-radius:6px;
+    background:var(--soft);color:var(--accent)}
+  .kind.login{background:var(--warn-soft);color:var(--warn)}
+  .task{font-weight:600;color:var(--ink)}
+  .text{white-space:pre-wrap;word-wrap:break-word}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;
+    padding:9px 14px;border-radius:10px;cursor:pointer}
+  .btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .note{width:100%;margin-top:10px}
+  textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);
+    border-radius:10px;padding:9px 11px;resize:vertical}
+  .done{opacity:.72}
+  .answer{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--soft);font-size:14px;white-space:pre-wrap}
+  details.hist{margin-top:18px}
+  details.hist summary{cursor:pointer;color:var(--muted);font-weight:600;padding:6px 0}
+  .q{margin:14px 0 0}
+  .q h3{font-size:15px;margin:0 0 4px}
+  .q .hint{font-size:12px;color:var(--muted);margin-bottom:8px}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border:1px solid var(--line);border-radius:10px;
+    margin-bottom:6px;cursor:pointer;background:var(--card)}
+  .opt.on{border-color:var(--accent);background:var(--soft)}
+  .opt input{margin-top:3px;accent-color:var(--accent)}
+  .opt small{display:block;color:var(--muted)}
+  .chat{display:flex;flex-direction:column;gap:8px}
+  .msg{max-width:86%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+  .msg.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
+  .msg.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .msg .m{font-size:11px;opacity:.7;margin-top:4px}
+  .composer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none;gap:8px;align-items:flex-end}
+  .composer.on{display:flex}
+  .composer textarea{min-height:42px;max-height:140px}
+  .err{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:none}
+  .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+    padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Диспетчер ИЮР</h1><span class="stamp" id="stamp">Загружаю…</span></div>
+  <nav>
+    <button data-tab="dec" class="on">Решения<span class="badge" id="b-dec" hidden></span></button>
+    <button data-tab="int">Вопросы<span class="badge" id="b-int" hidden></span></button>
+    <button data-tab="chat">Переписка<span class="badge" id="b-chat" hidden></span></button>
+  </nav>
+</header>
+<main>
+  <div class="err" id="err"></div>
+  <section id="dec"></section>
+  <section id="int" hidden></section>
+  <section id="chat" hidden><div class="chat" id="chatlist"></div></section>
+</main>
+<div class="composer" id="composer">
+  <textarea id="msg" rows="1" placeholder="Задача или вопрос диспетчеру"></textarea>
+  <button class="btn main" id="sendbtn">Отправить</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var initData = '';
+  var data = { items: [] };
+  var tab = 'dec';
+  var $ = function(id){ return document.getElementById(id); };
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function link(s){ return esc(String(s == null ? '' : s).replace(/ — /g, ' — ')).replace(/https?:\/\/[^\s<]+/g, function(u){
+    return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }); }
+  function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('on');
+    setTimeout(function(){ el.classList.remove('on'); }, 1800); }
+  function showErr(e){ var el = $('err'); el.textContent = (e && e.message) || String(e); el.style.display = 'block'; }
+  function hideErr(){ $('err').style.display = 'none'; }
+  function parse(s){ try { return JSON.parse(s); } catch(e){ return null; } }
+
+  function call(action, payload, done){
+    hideErr();
+    google.script.run
+      .withSuccessHandler(function(res){ data = JSON.parse(res); render(); if (done) done(); })
+      .withFailureHandler(function(e){ showErr(e); if (done) done(e); })
+      .api(initData, action, payload ? JSON.stringify(payload) : '');
+  }
+
+  /* ---------- Решения: вход и решение ---------- */
+  function renderDec(){
+    var items = data.items.filter(function(x){ return x['От'] === 'CLAUDE' && (x['Тип'] === 'решение' || x['Тип'] === 'вход'); });
+    var open = items.filter(function(x){ return x['Статус'] === 'новое'; }).reverse();
+    var past = items.filter(function(x){ return x['Статус'] !== 'новое'; }).reverse();
+    var h = '';
+    if (!open.length) h += '<div class="empty">Решений от диспетчера нет. Новые придут пингом в бот.</div>';
+    open.forEach(function(x){ h += decCard(x, true); });
+    if (past.length) h += '<details class="hist"><summary>История · ' + past.length + '</summary>' +
+      past.map(function(x){ return decCard(x, false); }).join('') + '</details>';
+    $('dec').innerHTML = h;
+    setBadge('b-dec', open.length);
+  }
+  function decCard(x, isOpen){
+    var login = x['Тип'] === 'вход';
+    var opts = parse(x['Варианты']) || (login ? ['Готово, вошёл', 'Не могу сейчас'] : ['Да', 'Нет']);
+    var h = '<div class="card' + (isOpen ? '' : ' done') + '"><div class="meta">' +
+      '<span class="kind' + (login ? ' login' : '') + '">' + (login ? 'Нужен вход' : 'Решение') + '</span>' +
+      (x['Задача'] ? '<span class="task">' + esc(x['Задача']) + '</span>' : '') +
+      '<span>' + esc(x['Создано']) + '</span></div><div class="text">' + link(x['Текст']) + '</div>';
+    if (isOpen){
+      h += '<div class="btns">' + opts.map(function(o, i){
+        return '<button class="btn' + (i === 0 ? ' main' : '') + '" data-dec="' + esc(x['ID']) + '" data-val="' + esc(o) + '">' + esc(o) + '</button>';
+      }).join('') + '</div><input type="text" class="note" id="note-' + esc(x['ID']) + '" placeholder="Комментарий, если нужен">';
+    } else {
+      h += '<div class="answer">' + link(x['Ответ']) + ' · ' + esc(x['Ответил']) + '</div>';
+    }
+    return h + '</div>';
+  }
+
+  /* ---------- Вопросы: интервью ---------- */
+  function renderInt(){
+    var items = data.items.filter(function(x){ return x['От'] === 'CLAUDE' && x['Тип'] === 'интервью'; });
+    var open = items.filter(function(x){ return x['Статус'] === 'новое'; });
+    var past = items.filter(function(x){ return x['Статус'] !== 'новое'; }).reverse();
+    var h = '';
+    if (!open.length) h += '<div class="empty">Вопросов от диспетчера нет.</div>';
+    open.forEach(function(x){ h += intCard(x); });
+    if (past.length) h += '<details class="hist"><summary>Отвечено · ' + past.length + '</summary>' +
+      past.map(function(x){ return intPast(x); }).join('') + '</details>';
+    $('int').innerHTML = h;
+    setBadge('b-int', open.length);
+  }
+  function intCard(x){
+    var spec = parse(x['Варианты']) || { questions: [] };
+    var id = esc(x['ID']);
+    var h = '<div class="card" data-int="' + id + '"><div class="meta"><span class="kind">Вопросы</span>' +
+      (x['Задача'] ? '<span class="task">' + esc(x['Задача']) + '</span>' : '') + '<span>' + esc(x['Создано']) + '</span></div>' +
+      '<div class="text"><b>' + esc(spec.title || x['Текст']) + '</b></div>' +
+      (spec.title && x['Текст'] ? '<div class="text" style="margin-top:4px">' + link(x['Текст']) + '</div>' : '');
+    (spec.questions || []).forEach(function(q, qi){
+      var type = q.multi ? 'checkbox' : 'radio';
+      h += '<div class="q"><h3>' + esc(q.q) + '</h3><div class="hint">' + (q.multi ? 'Можно несколько' : 'Один вариант') + '</div>';
+      (q.options || []).forEach(function(o, oi){
+        var label = typeof o === 'string' ? o : o.label;
+        var desc = typeof o === 'string' ? '' : (o.desc || '');
+        h += '<label class="opt"><input type="' + type + '" name="' + id + '-' + qi + '" value="' + esc(label) + '">' +
+          '<span>' + esc(label) + (desc ? '<small>' + esc(desc) + '</small>' : '') + '</span></label>';
+      });
+      h += '<input type="text" data-other="' + id + '-' + qi + '" placeholder="Свой вариант"></div>';
+    });
+    return h + '<div class="btns"><button class="btn main" data-intsend="' + id + '">Отправить ответы</button></div></div>';
+  }
+  function intPast(x){
+    var spec = parse(x['Варианты']) || { questions: [] };
+    var ans = parse(x['Ответ']) || {};
+    var h = '<div class="card done"><div class="meta"><span class="kind">Вопросы</span><span>' + esc(x['Ответил']) + '</span></div>' +
+      '<div class="text"><b>' + esc(spec.title || x['Текст']) + '</b></div>';
+    (spec.questions || []).forEach(function(q){
+      var a = ans[q.q]; a = Array.isArray(a) ? a.join(', ') : (a || '—');
+      h += '<div class="answer"><b>' + esc(q.q) + '</b>\n' + esc(a) + '</div>';
+    });
+    return h + '</div>';
+  }
+
+  /* ---------- Переписка ---------- */
+  function renderChat(){
+    var items = data.items.filter(function(x){ return x['Тип'] === 'сообщение'; });
+    var unread = items.filter(function(x){ return x['От'] === 'CLAUDE' && x['Статус'] === 'новое'; });
+    var h = items.length ? '' : '<div class="empty">Напишите задачу или вопрос. Диспетчер ответит в ближайшую смену.</div>';
+    items.forEach(function(x){
+      var me = x['От'] !== 'CLAUDE';
+      var st = me ? (x['Статус'] === 'новое' ? 'ждёт смены' : 'принято') : '';
+      h += '<div class="msg ' + (me ? 'me' : 'ai') + '">' + link(x['Текст']) +
+        (x['Задача'] ? '\n<b>Задачи: ' + esc(x['Задача']) + '</b>' : '') +
+        '<div class="m">' + esc(x['Создано']) + (st ? ' · ' + st : '') + '</div></div>';
+    });
+    $('chatlist').innerHTML = h;
+    setBadge('b-chat', unread.length);
+    return unread;
+  }
+
+  function setBadge(id, n){ var el = $(id); el.hidden = !n; el.textContent = n || ''; }
+
+  function render(){
+    $('stamp').textContent = 'Обновлено ' + (data.at || '').slice(11);
+    renderDec(); renderInt(); var unread = renderChat();
+    if (tab === 'chat'){ markRead(unread); window.scrollTo(0, document.body.scrollHeight); }
+  }
+
+  var marking = false;
+  function markRead(list){
+    if (marking || !list || !list.length) return;
+    marking = true;
+    var ids = list.map(function(x){ return x['ID']; });
+    (function next(){
+      var id = ids.shift();
+      if (!id){ marking = false; return; }
+      google.script.run.withSuccessHandler(function(res){ data = JSON.parse(res); next(); })
+        .withFailureHandler(function(){ marking = false; })
+        .api(initData, 'answer', JSON.stringify({ id: id, answer: 'прочитано' }));
+    })();
+  }
+
+  /* ---------- события ---------- */
+  document.querySelector('nav').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    tab = b.getAttribute('data-tab');
+    document.querySelectorAll('nav button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    ['dec', 'int', 'chat'].forEach(function(t){ $(t).hidden = t !== tab; });
+    $('composer').classList.toggle('on', tab === 'chat');
+    if (tab === 'chat') render();
+  });
+
+  document.addEventListener('change', function(e){
+    if (e.target.matches('.opt input')){
+      var name = e.target.name;
+      document.querySelectorAll('input[name="' + name + '"]').forEach(function(i){ i.closest('.opt').classList.toggle('on', i.checked); });
+    }
+  });
+
+  document.addEventListener('click', function(e){
+    var d = e.target.closest('[data-dec]');
+    if (d){
+      var id = d.getAttribute('data-dec'), note = ($('note-' + id) || {}).value || '';
+      var ans = d.getAttribute('data-val') + (note.trim() ? '\nКомментарий: ' + note.trim() : '');
+      d.parentNode.querySelectorAll('button').forEach(function(b){ b.disabled = true; });
+      call('answer', { id: id, answer: ans }, function(err){ if (!err) toast('Ответ передан диспетчеру'); });
+      return;
+    }
+    var s = e.target.closest('[data-intsend]');
+    if (s){
+      var iid = s.getAttribute('data-intsend');
+      var card = document.querySelector('[data-int="' + iid + '"]');
+      var item = data.items.filter(function(x){ return x['ID'] === iid; })[0];
+      var spec = parse(item['Варианты']) || { questions: [] };
+      var out = {}, missing = 0;
+      spec.questions.forEach(function(q, qi){
+        var picked = Array.prototype.map.call(card.querySelectorAll('input[name="' + iid + '-' + qi + '"]:checked'), function(i){ return i.value; });
+        var other = card.querySelector('[data-other="' + iid + '-' + qi + '"]').value.trim();
+        if (other) picked.push('Другое: ' + other);
+        if (!picked.length) missing++;
+        out[q.q] = q.multi ? picked : picked.join('; ');
+      });
+      if (missing && !confirm('Без ответа вопросов: ' + missing + '. Отправить так?')) return;
+      s.disabled = true;
+      call('answer', { id: iid, answer: out }, function(err){ if (!err) toast('Ответы переданы диспетчеру'); else s.disabled = false; });
+    }
+  });
+
+  $('sendbtn').addEventListener('click', function(){
+    var t = $('msg').value.trim(); if (!t) return;
+    $('sendbtn').disabled = true;
+    call('send', { text: t }, function(err){
+      $('sendbtn').disabled = false;
+      if (!err){ $('msg').value = ''; toast('Отправлено. Ответ в ближайшую смену'); window.scrollTo(0, document.body.scrollHeight); }
+    });
+  });
+
+  /* ---------- старт: initData из адреса, который Telegram передал в Apps Script ---------- */
+  function start(hash){
+    var p = new URLSearchParams(String(hash || '').replace(/^#/, ''));
+    initData = p.get('tgWebAppData') || '';
+    var theme = parse(p.get('tgWebAppThemeParams') || '');
+    if (theme && theme.bg_color){
+      var r = document.documentElement.style;
+      r.setProperty('--bg', theme.secondary_bg_color || theme.bg_color);
+      r.setProperty('--card', theme.bg_color);
+      r.setProperty('--ink', theme.text_color || '');
+      r.setProperty('--muted', theme.hint_color || '');
+      if (theme.button_color){ r.setProperty('--accent', theme.button_color); r.setProperty('--accent-ink', theme.button_text_color || '#fff'); }
+    }
+    call('load');
+    setInterval(function(){ if (!document.hidden) call('load'); }, 60000);
+  }
+  if (window.google && google.script && google.script.url){
+    google.script.url.getLocation(function(loc){ start(loc.hash); });
+  } else {
+    start(location.hash);
+  }
+})();
+</script>
+</body>
+</html>
