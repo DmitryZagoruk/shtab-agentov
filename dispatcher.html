@@ -3,142 +3,215 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Диспетчер ИЮР</title>
+<title>Штаб агентов ИЮР</title>
 <style>
   :root{
     --bg:#f4f2ee; --card:#ffffff; --ink:#1d1d1b; --muted:#77736b; --line:#e4e0d8;
     --accent:#1f5f4a; --accent-ink:#ffffff; --soft:#e7f0ec; --warn:#b4541c; --warn-soft:#f8e9df;
+    --s-q:#c98a1a; --s-w:#2b7bb9; --s-c:#7a5bb5; --s-m:#d2492a; --s-h:#b3261e; --s-d:#2f8f5b; --s-x:#8b877e;
     --radius:14px;
   }
   @media (prefers-color-scheme: dark){
     :root{ --bg:#141513; --card:#1e201d; --ink:#ecebe6; --muted:#9a978e; --line:#2d2f2b;
       --accent:#5fb38f; --accent-ink:#0f1a15; --soft:#1f2c26; --warn:#e08a55; --warn-soft:#2e231c; }
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;min-width:0}
   html,body{margin:0;background:var(--bg);color:var(--ink);
     font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    -webkit-font-smoothing:antialiased}
+    -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:var(--accent);word-break:break-word}
   header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 0}
   .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
   h1{font-size:19px;margin:0;letter-spacing:-.01em;white-space:nowrap}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:22px 0 8px;font-weight:700}
   .stamp{font-size:12px;color:var(--muted);white-space:nowrap}
-  nav{display:flex;gap:6px;margin:12px 0 0;border-bottom:1px solid var(--line)}
+  nav{display:flex;gap:2px;margin:12px 0 0;border-bottom:1px solid var(--line)}
   nav button{flex:1;appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-weight:600;
-    padding:10px 4px 11px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+    padding:10px 2px 11px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
   nav button.on{color:var(--ink);border-bottom-color:var(--accent)}
   .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--warn);
     color:#fff;font-size:11px;line-height:18px;text-align:center;vertical-align:1px}
-  main{padding:14px 16px 120px}
-  .empty{color:var(--muted);text-align:center;padding:40px 12px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:0 0 12px}
+  main{padding:6px 16px 130px}
+  .empty{color:var(--muted);text-align:center;padding:24px 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:0 0 10px}
   .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px}
   .kind{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:11px;padding:2px 7px;border-radius:6px;
     background:var(--soft);color:var(--accent)}
   .kind.login{background:var(--warn-soft);color:var(--warn)}
-  .task{font-weight:600;color:var(--ink)}
   .text{white-space:pre-wrap;word-wrap:break-word}
   .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;
-    padding:9px 14px;border-radius:10px;cursor:pointer}
+    padding:10px 14px;border-radius:10px;cursor:pointer;min-height:42px}
   .btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.wide{width:100%}
   .btn:disabled{opacity:.5;cursor:default}
-  .note{width:100%;margin-top:10px}
-  textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);
-    border-radius:10px;padding:9px 11px;resize:vertical}
+  textarea,input[type=text],input[type=date],select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
+    border:1px solid var(--line);border-radius:10px;padding:9px 11px;resize:vertical}
+  label.f{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+  label.f small{font-weight:400;color:var(--muted)}
   .done{opacity:.72}
-  .answer{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--soft);font-size:14px;white-space:pre-wrap}
-  details.hist{margin-top:18px}
-  details.hist summary{cursor:pointer;color:var(--muted);font-weight:600;padding:6px 0}
-  .q{margin:14px 0 0}
-  .q h3{font-size:15px;margin:0 0 4px}
-  .q .hint{font-size:12px;color:var(--muted);margin-bottom:8px}
-  .opt{display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border:1px solid var(--line);border-radius:10px;
-    margin-bottom:6px;cursor:pointer;background:var(--card)}
+  .answer{margin-top:8px;font-size:13px;color:var(--muted);white-space:pre-wrap}
+  details.hist summary{cursor:pointer;color:var(--muted);font-size:13px;padding:8px 2px}
+  .q{margin-top:12px}.q h3{font-size:14px;margin:0 0 2px}.hint{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer}
   .opt.on{border-color:var(--accent);background:var(--soft)}
-  .opt input{margin-top:3px;accent-color:var(--accent)}
-  .opt small{display:block;color:var(--muted)}
-  .chat{display:flex;flex-direction:column;gap:8px}
-  .msg{max-width:86%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+  .opt small{display:block;color:var(--muted);font-size:12px}
+  /* сводка */
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:left;cursor:pointer;
+    appearance:none;font:inherit;color:inherit}
+  .tile b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .tile span{font-size:11.5px;color:var(--muted);line-height:1.2;display:block;margin-top:2px}
+  .tile.hot b{color:var(--warn)}
+  /* строки задач */
+  .row{display:block;width:100%;text-align:left;appearance:none;font:inherit;color:inherit;background:var(--card);
+    border:1px solid var(--line);border-left:4px solid var(--sc,var(--line));border-radius:12px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+  .row .t{font-weight:600}
+  .row .s{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 10px}
+  .row .s .st{color:var(--sc);font-weight:600}
+  .pill{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--warn-soft);color:var(--warn)}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px;-webkit-overflow-scrolling:touch}
+  .chip{appearance:none;flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;
+    font-weight:600;padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .search{margin:8px 0 12px}
+  /* агенты */
+  .ag{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:baseline;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+  .ag .dot{width:9px;height:9px;border-radius:50%;background:var(--s-x);align-self:center}
+  .ag .dot.w{background:var(--s-w)}.ag .dot.r{background:var(--s-c)}.ag .dot.z{background:var(--warn)}
+  .ag .n{font-weight:600}.ag .d{grid-column:2;font-size:12.5px;color:var(--muted)}
+  /* карточка задачи */
+  .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none;padding:0 16px 40px}
+  .sheet.on{display:block}
+  .sheet .bar{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between;
+    padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:10px;z-index:2}
+  .kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 10px;font-size:14px;margin:10px 0}
+  .kv dt{color:var(--muted)}.kv dd{margin:0;word-wrap:break-word}
+  .block{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+  .block h3{font-size:13px;margin:0 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .inline{display:flex;gap:8px;margin-top:8px}.inline > *:first-child{flex:1}
+  /* чат */
+  .chat{display:flex;flex-direction:column;gap:8px;padding-top:12px}
+  .msg{max-width:88%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
   .msg.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
+  .msg.me a{color:inherit}
   .msg.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
   .msg .m{font-size:11px;opacity:.7;margin-top:4px}
+  .acts{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);font-size:13.5px}
+  .acts ol{margin:4px 0 0;padding-left:18px}
   .composer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);
-    padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none;gap:8px;align-items:flex-end}
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none;gap:8px;align-items:flex-end;z-index:6}
   .composer.on{display:flex}
-  .composer textarea{min-height:42px;max-height:140px}
-  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:10px 0 2px;padding:10px;border-radius:10px;
-    background:var(--bg);border:1px dashed var(--line)}
-  .flow .blk{font-size:12px;font-weight:600;padding:5px 8px;border-radius:7px;background:var(--card);border:1px solid var(--line);
-    white-space:nowrap}
-  .flow .blk.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-  .flow .blk.you{border-color:var(--warn);color:var(--warn)}
-  .flow .blk.on.you{background:var(--warn);color:#fff}
-  .flow .step{display:inline-flex;align-items:center;white-space:nowrap}
-  .flow .arr{width:16px;height:2px;background:var(--line);position:relative;margin:0 3px}
-  .flow .arr:after{content:"";position:absolute;right:-1px;top:-3px;border:4px solid transparent;border-left-color:var(--line);border-right:0}
-  .err{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:none}
-  .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
-    padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .composer textarea{flex:1;min-height:42px;max-height:140px}
+  .composer .btn{flex:none}
+  .typing{align-self:flex-start;color:var(--muted);font-size:13px;padding:4px 2px}
+  .seg{display:flex;gap:6px}.seg label{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:9px 4px;cursor:pointer;background:var(--card)}
+  .seg input{display:none}.seg label:has(input:checked){border-color:var(--accent);background:var(--soft);font-weight:700}
+  .err{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;margin:12px 0 0;display:none}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);z-index:30;
+    padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
   .toast.on{opacity:1}
+  .note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <div class="top"><h1>Диспетчер ИЮР</h1><span class="stamp" id="stamp">Загружаю…</span></div>
+  <div class="top"><h1>Штаб агентов ИЮР</h1><span class="stamp" id="stamp">Загружаю…</span></div>
   <nav>
-    <button data-tab="dec" class="on">Решения<span class="badge" id="b-dec" hidden></span></button>
-    <button data-tab="int">Вопросы<span class="badge" id="b-int" hidden></span></button>
-    <button data-tab="chat">Переписка<span class="badge" id="b-chat" hidden></span></button>
+    <button data-tab="home" class="on">Главная<span class="badge" id="b-home" hidden></span></button>
+    <button data-tab="tasks">Задачи</button>
+    <button data-tab="new">Новая</button>
+    <button data-tab="chat">Чат<span class="badge" id="b-chat" hidden></span></button>
   </nav>
 </header>
 <main>
   <div class="err" id="err"></div>
-  <section id="dec"></section>
-  <section id="int" hidden></section>
+  <section id="home"></section>
+  <section id="tasks" hidden>
+    <div class="chips" id="chips"></div>
+    <input type="text" class="search" id="q" placeholder="Поиск: номер, слово из задачи, агент">
+    <div id="tlist"></div>
+  </section>
+  <section id="new" hidden>
+    <form id="nf" autocomplete="off">
+      <label class="f" for="n-task">Задача</label>
+      <textarea id="n-task" rows="2" placeholder="Что сделать, одной фразой" required></textarea>
+      <label class="f" for="n-crit">Критерии готовности <small>· как поймём, что готово</small></label>
+      <textarea id="n-crit" rows="3" placeholder="Например: черновик в Тильде, ссылка в «Результате», скриншоты телефона и десктопа" required></textarea>
+      <label class="f" for="n-in">Входные данные и ссылки <small>· необязательно</small></label>
+      <textarea id="n-in" rows="2" placeholder="Документы, страницы, решения"></textarea>
+      <label class="f" for="n-proj">Проект</label>
+      <select id="n-proj"></select>
+      <input type="text" id="n-proj2" placeholder="Название нового проекта" hidden style="margin-top:8px">
+      <label class="f">Приоритет</label>
+      <div class="seg" id="n-pr">
+        <label><input type="radio" name="pr" value="1">1 · срочно</label>
+        <label><input type="radio" name="pr" value="2" checked>2 · обычно</label>
+        <label><input type="radio" name="pr" value="3">3 · когда будет время</label>
+      </div>
+      <label class="f" for="n-ag">Исполнитель</label>
+      <select id="n-ag"></select>
+      <label class="f" for="n-prof">Профиль</label>
+      <select id="n-prof"><option>любой</option><option>текст</option><option>исследование</option><option>анализ</option><option>код</option><option>дизайн, код, Тильда</option></select>
+      <label class="f" for="n-dl">Срок <small>· необязательно, бот напомнит</small></label>
+      <input type="date" id="n-dl">
+      <label class="f" for="n-par">Родительская задача <small>· номер, если это подзадача</small></label>
+      <input type="text" id="n-par" placeholder="T-011">
+      <div class="btns"><button class="btn main wide" id="n-go" type="submit">Поставить на доску</button></div>
+      <p class="note">Задача попадёт в очередь «К работе». Агенты возьмут её в ближайшую смену.</p>
+    </form>
+  </section>
   <section id="chat" hidden><div class="chat" id="chatlist"></div></section>
 </main>
 <div class="composer" id="composer">
-  <textarea id="msg" rows="1" placeholder="Задача или вопрос диспетчеру"></textarea>
+  <textarea id="msg" rows="1" placeholder="Вопрос или поручение диспетчеру"></textarea>
   <button class="btn main" id="sendbtn">Отправить</button>
 </div>
+<div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
   var initData = '';
-  var data = { items: [] };
-  var tab = 'dec';
+  var data = { items: [], tasks: [], agents: [], projects: [], statuses: [] };
+  var tab = 'home', filter = 'mine', query = '', openId = '', waiting = false;
   var $ = function(id){ return document.getElementById(id); };
+  var CLOSED = ['Готово', 'Отменена'];
+  var MINE = ['Ждёт меня', 'Нужна помощь', 'Приёмка'];
+  var SC = { 'К работе':'var(--s-q)', 'Ждёт зависимость':'var(--s-x)', 'В работе':'var(--s-w)', 'На проверке':'var(--s-c)',
+    'Приёмка':'var(--s-c)', 'Ждёт меня':'var(--s-m)', 'Нужна помощь':'var(--s-h)', 'Готово':'var(--s-d)', 'Отменена':'var(--s-x)', 'Разбита':'var(--s-x)' };
+  var SILENT_H = 4;
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
     return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
-  function link(s){ return esc(String(s == null ? '' : s).replace(/ — /g, ' — ')).replace(/https?:\/\/[^\s<]+/g, function(u){
-    return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }); }
+  function link(s){ return esc(s).replace(/https?:\/\/[^\s<]+/g, function(u){
+    var clean = u.replace(/[.,;)]+$/, ''); var tail = u.slice(clean.length);
+    return '<a href="' + clean + '" target="_blank" rel="noopener">' + clean + '</a>' + tail; }); }
   function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('on');
-    setTimeout(function(){ el.classList.remove('on'); }, 1800); }
+    clearTimeout(toast.t); toast.t = setTimeout(function(){ el.classList.remove('on'); }, 2200); }
   function showErr(e){ var el = $('err'); el.textContent = (e && e.message) || String(e); el.style.display = 'block'; }
   function hideErr(){ $('err').style.display = 'none'; }
   function parse(s){ try { return JSON.parse(s); } catch(e){ return null; } }
-
-  /* Схема задания: колонка «Схема» — блоки через «→», текущий отмечен «*», шаг владельца — «Ты».
-     Пусто — схема по типу карточки. */
-  var DEF_FLOW = {
-    'вход': 'Агент упёрся во вход → *Ты входишь → Агент продолжает → Результат на доске',
-    'решение': 'Диспетчер спрашивает → *Твой выбор → Диспетчер действует → Итог в сводке',
-    'интервью': 'Вопросы → *Твои ответы → Диспетчер решает → Задачи на доске',
-    'сообщение': 'Твоё сообщение → Смена диспетчера → Задачи агентам → Ответ здесь'
-  };
-  function flow(x){
-    var src = x['Схема'] || DEF_FLOW[x['Тип']] || '';
-    if (!src) return '';
-    var done = x['Статус'] !== 'новое';
-    var parts = src.split(/\s*→\s*/);
-    return '<div class="flow">' + parts.map(function(p, i){
-      var on = /^\*/.test(p) && !done; p = p.replace(/^\*/, '');
-      var you = /^(Ты|Твой|Твои|Твоё)(\s|$)/.test(p);
-      return '<span class="step">' + (i ? '<span class="arr"></span>' : '') + '<span class="blk' + (on ? ' on' : '') + (you ? ' you' : '') + '">' + esc(p) + '</span></span>';
-    }).join('') + '</div>';
-  }
+  /* время на доске московское: 2026-12-17 16:25 */
+  function pd(s){ var m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(String(s || ''));
+    return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], (+m[4] || 0) - 3, +m[5] || 0) : 0; }
+  function mskDate(off){ var d = new Date(Date.now() + 3 * 36e5 + (off || 0) * 864e5); return d.toISOString().slice(0, 10); }
+  function ago(ms){ if (!ms) return ''; var m = Math.round((Date.now() - ms) / 6e4);
+    if (m < 1) return 'только что'; if (m < 60) return m + ' мин назад'; var h = Math.round(m / 60);
+    if (h < 24) return h + ' ч назад'; return Math.round(h / 24) + ' дн назад'; }
+  function dl(t){ var d = t['Срок']; if (!d || CLOSED.indexOf(t['Статус']) >= 0) return '';
+    var today = mskDate(0), tom = mskDate(1);
+    if (d < today) return '<span class="pill">просрочено ' + esc(d.slice(5).split('-').reverse().join('.')) + '</span>';
+    if (d === today) return '<span class="pill">срок сегодня</span>';
+    if (d === tom) return '<span class="pill">срок завтра</span>';
+    return '<span>до ' + esc(d.slice(5).split('-').reverse().join('.')) + '</span>'; }
+  function silent(t){ return t['Исполнитель'] && t['Исполнитель'] !== 'Я' && ['В работе', 'На проверке'].indexOf(t['Статус']) >= 0 &&
+    pd(t['Обновлено']) && Date.now() - pd(t['Обновлено']) > SILENT_H * 36e5; }
+  function T(id){ return data.tasks.filter(function(t){ return t.ID === id; })[0]; }
+  function agentNames(){ return data.agents.map(function(a){ return a['Агент']; }).filter(Boolean); }
 
   function call(action, payload, done){
     hideErr();
@@ -148,62 +221,30 @@
       .api(initData, action, payload ? JSON.stringify(payload) : '');
   }
 
-  /* ---------- Решения: вход и решение ---------- */
-  function renderDec(){
-    var items = data.items.filter(function(x){ return x['От'] === 'CLAUDE' && (x['Тип'] === 'решение' || x['Тип'] === 'вход'); });
-    var open = items.filter(function(x){ return x['Статус'] === 'новое'; }).reverse();
-    var past = items.filter(function(x){ return x['Статус'] !== 'новое'; }).reverse();
-    var h = '';
-    if (!open.length) h += '<div class="empty">Решений от диспетчера нет. Новые придут пингом в бот.</div>';
-    open.forEach(function(x){ h += decCard(x, true); });
-    if (past.length) h += '<details class="hist"><summary>История · ' + past.length + '</summary>' +
-      past.map(function(x){ return decCard(x, false); }).join('') + '</details>';
-    $('dec').innerHTML = h;
-    setBadge('b-dec', open.length);
-  }
-  function decCard(x, isOpen){
+  /* ---------- карточки диспетчера (решения, входы, вопросы) ---------- */
+  function fromDisp(x){ return x['От'] !== 'Я' && x['Тип'] !== 'чат' && x['Тип'] !== 'сообщение'; }
+  function openCards(){ return data.items.filter(function(x){ return fromDisp(x) && x['Статус'] === 'новое'; }); }
+  function decCard(x){
+    if (x['Тип'] === 'интервью') return intCard(x);
     var login = x['Тип'] === 'вход';
     var opts = parse(x['Варианты']) || (login ? ['Готово, вошёл', 'Не могу сейчас'] : ['Да', 'Нет']);
-    var h = '<div class="card' + (isOpen ? '' : ' done') + '"><div class="meta">' +
-      '<span class="kind' + (login ? ' login' : '') + '">' + (login ? 'Нужен вход' : 'Решение') + '</span>' +
-      (x['Задача'] ? '<span class="task">' + esc(x['Задача']) + '</span>' : '') +
-      '<span>' + esc(x['Создано']) + '</span></div><div class="text">' + link(x['Текст']) + '</div>' + flow(x);
-    if (isOpen){
-      h += '<div class="btns">' + opts.map(function(o, i){
+    return '<div class="card"><div class="meta"><span class="kind' + (login ? ' login' : '') + '">' + (login ? 'Нужен вход' : 'Решение') + '</span>' +
+      (x['Задача'] ? '<b>' + esc(x['Задача']) + '</b>' : '') + '<span>' + esc(x['Создано']) + ' · ' + esc(x['От']) + '</span></div>' +
+      '<div class="text">' + link(x['Текст']) + '</div><div class="btns">' + opts.map(function(o, i){
         return '<button class="btn' + (i === 0 ? ' main' : '') + '" data-dec="' + esc(x['ID']) + '" data-val="' + esc(o) + '">' + esc(o) + '</button>';
-      }).join('') + '</div><input type="text" class="note" id="note-' + esc(x['ID']) + '" placeholder="Комментарий, если нужен">';
-    } else {
-      h += '<div class="answer">' + link(x['Ответ']) + ' · ' + esc(x['Ответил']) + '</div>';
-    }
-    return h + '</div>';
-  }
-
-  /* ---------- Вопросы: интервью ---------- */
-  function renderInt(){
-    var items = data.items.filter(function(x){ return x['От'] === 'CLAUDE' && x['Тип'] === 'интервью'; });
-    var open = items.filter(function(x){ return x['Статус'] === 'новое'; });
-    var past = items.filter(function(x){ return x['Статус'] !== 'новое'; }).reverse();
-    var h = '';
-    if (!open.length) h += '<div class="empty">Вопросов от диспетчера нет.</div>';
-    open.forEach(function(x){ h += intCard(x); });
-    if (past.length) h += '<details class="hist"><summary>Отвечено · ' + past.length + '</summary>' +
-      past.map(function(x){ return intPast(x); }).join('') + '</details>';
-    $('int').innerHTML = h;
-    setBadge('b-int', open.length);
+      }).join('') + '</div><input type="text" style="margin-top:10px" id="note-' + esc(x['ID']) + '" placeholder="Комментарий, если нужен"></div>';
   }
   function intCard(x){
     var spec = parse(x['Варианты']) || { questions: [] };
     var id = esc(x['ID']);
     var h = '<div class="card" data-int="' + id + '"><div class="meta"><span class="kind">Вопросы</span>' +
-      (x['Задача'] ? '<span class="task">' + esc(x['Задача']) + '</span>' : '') + '<span>' + esc(x['Создано']) + '</span></div>' +
-      '<div class="text"><b>' + esc(spec.title || x['Текст']) + '</b></div>' +
-      (spec.title && x['Текст'] ? '<div class="text" style="margin-top:4px">' + link(x['Текст']) + '</div>' : '') + flow(x);
+      (x['Задача'] ? '<b>' + esc(x['Задача']) + '</b>' : '') + '<span>' + esc(x['Создано']) + '</span></div>' +
+      '<div class="text"><b>' + esc(spec.title || x['Текст']) + '</b></div>';
     (spec.questions || []).forEach(function(q, qi){
       var type = q.multi ? 'checkbox' : 'radio';
       h += '<div class="q"><h3>' + esc(q.q) + '</h3><div class="hint">' + (q.multi ? 'Можно несколько' : 'Один вариант') + '</div>';
-      (q.options || []).forEach(function(o, oi){
-        var label = typeof o === 'string' ? o : o.label;
-        var desc = typeof o === 'string' ? '' : (o.desc || '');
+      (q.options || []).forEach(function(o){
+        var label = typeof o === 'string' ? o : o.label, desc = typeof o === 'string' ? '' : (o.desc || '');
         h += '<label class="opt"><input type="' + type + '" name="' + id + '-' + qi + '" value="' + esc(label) + '">' +
           '<span>' + esc(label) + (desc ? '<small>' + esc(desc) + '</small>' : '') + '</span></label>';
       });
@@ -211,44 +252,184 @@
     });
     return h + '<div class="btns"><button class="btn main" data-intsend="' + id + '">Отправить ответы</button></div></div>';
   }
-  function intPast(x){
-    var spec = parse(x['Варианты']) || { questions: [] };
-    var ans = parse(x['Ответ']) || {};
-    var h = '<div class="card done"><div class="meta"><span class="kind">Вопросы</span><span>' + esc(x['Ответил']) + '</span></div>' +
-      '<div class="text"><b>' + esc(spec.title || x['Текст']) + '</b></div>';
-    (spec.questions || []).forEach(function(q){
-      var a = ans[q.q]; a = Array.isArray(a) ? a.join(', ') : (a || '—');
-      h += '<div class="answer"><b>' + esc(q.q) + '</b>\n' + esc(a) + '</div>';
-    });
-    return h + '</div>';
+
+  /* ---------- строки задач ---------- */
+  function row(t){
+    return '<button class="row" type="button" data-id="' + esc(t.ID) + '" style="--sc:' + (SC[t['Статус']] || 'var(--line)') + '">' +
+      '<div class="t">' + esc(t.ID) + ' · ' + esc(t['Задача']) + '</div><div class="s"><span class="st">' + esc(t['Статус']) + '</span>' +
+      (t['Исполнитель'] ? '<span>' + esc(t['Исполнитель']) + '</span>' : '') + dl(t) +
+      (silent(t) ? '<span class="pill">молчит ' + esc(ago(pd(t['Обновлено']))) + '</span>' : '<span>' + esc(ago(pd(t['Обновлено']))) + '</span>') +
+      '</div></button>';
+  }
+  function byFresh(a, b){ return pd(b['Обновлено']) - pd(a['Обновлено']); }
+
+  /* ---------- Главная ---------- */
+  function renderHome(){
+    var open = data.tasks.filter(function(t){ return CLOSED.indexOf(t['Статус']) < 0; });
+    var mine = open.filter(function(t){ return MINE.indexOf(t['Статус']) >= 0; }).sort(byFresh);
+    var cards = openCards();
+    var work = open.filter(function(t){ return t['Статус'] === 'В работе'; });
+    var today = mskDate(0), tom = mskDate(1);
+    var doneToday = data.tasks.filter(function(t){ return t['Статус'] === 'Готово' && String(t['Обновлено']).slice(0, 10) === today; });
+    var hot = open.filter(function(t){ return (t['Срок'] && t['Срок'] <= tom) || silent(t); });
+    var waitN = mine.length + cards.length;
+    var h = '<div class="tiles">' +
+      '<button class="tile' + (waitN ? ' hot' : '') + '" data-go="mine"><b>' + waitN + '</b><span>ждёт тебя</span></button>' +
+      '<button class="tile" data-go="work"><b>' + work.length + '</b><span>в работе</span></button>' +
+      '<button class="tile" data-go="done"><b>' + doneToday.length + '</b><span>готово сегодня</span></button>' +
+      '<button class="tile' + (hot.length ? ' hot' : '') + '" data-go="hot"><b>' + hot.length + '</b><span>горит</span></button></div>';
+    if (cards.length) h += '<h2>Решения диспетчера · ' + cards.length + '</h2>' + cards.map(decCard).join('');
+    h += '<h2>Задачи ждут тебя · ' + mine.length + '</h2>' + (mine.length ? mine.map(row).join('') : '<div class="empty">Ничего не ждёт. Агенты работают сами.</div>');
+    if (hot.length) h += '<h2>Горит · ' + hot.length + '</h2>' + hot.sort(byFresh).map(row).join('');
+    h += '<h2>Агенты</h2>' + agentsHtml(open);
+    h += '<div class="btns"><button class="btn main wide" data-gotab="new">+ Новая задача</button></div>';
+    $('home').innerHTML = h;
+    setBadge('b-home', waitN);
+  }
+  function agentsHtml(open){
+    var list = data.agents.filter(function(a){ return a['Агент'] && a['Активен'] !== 'нет'; });
+    if (!list.length) return '<div class="empty">Лист «Агенты» пуст.</div>';
+    return list.map(function(a){
+      var name = a['Агент'];
+      var mineT = open.filter(function(t){ return t['Исполнитель'] === name; });
+      var w = mineT.filter(function(t){ return t['Статус'] === 'В работе'; })[0];
+      var r = mineT.filter(function(t){ return t['Статус'] === 'На проверке'; })[0];
+      var z = mineT.some(silent);
+      var cls = z ? 'z' : w ? 'w' : r ? 'r' : '';
+      var now = w ? 'работает: ' + w.ID + ' ' + w['Задача'] : r ? 'на проверке: ' + r.ID : (a['Чем занят сейчас'] || 'свободен');
+      return '<div class="ag"><span class="dot ' + cls + '"></span><span class="n">' + esc(name) +
+        (z ? ' <span class="pill">молчит</span>' : '') + '</span><span class="d">' + esc(String(now).slice(0, 160)) +
+        (a['Последняя смена'] ? ' · смена ' + esc(ago(pd(a['Последняя смена']))) : '') + '</span></div>';
+    }).join('');
   }
 
-  /* ---------- Переписка ---------- */
-  function renderChat(){
-    var items = data.items.filter(function(x){ return x['Тип'] === 'сообщение'; });
-    var unread = items.filter(function(x){ return x['От'] === 'CLAUDE' && x['Статус'] === 'новое'; });
-    var h = items.length ? '' : '<div class="empty">Напишите задачу или вопрос. Диспетчер ответит в ближайшую смену.</div>';
-    items.forEach(function(x){
-      var me = x['От'] !== 'CLAUDE';
-      var st = me ? (x['Статус'] === 'новое' ? 'ждёт смены' : 'принято') : '';
-      h += '<div class="msg ' + (me ? 'me' : 'ai') + '">' + link(x['Текст']) +
-        (x['Задача'] ? '\n<b>Задачи: ' + esc(x['Задача']) + '</b>' : '') +
-        (!me && x['Схема'] ? flow(x) : '') +
-        '<div class="m">' + esc(x['Создано']) + (st ? ' · ' + st : '') + '</div></div>';
+  /* ---------- Задачи ---------- */
+  var FILTERS = [
+    ['mine', 'Ждёт меня', function(t){ return MINE.indexOf(t['Статус']) >= 0; }],
+    ['work', 'В работе', function(t){ return t['Статус'] === 'В работе' || t['Статус'] === 'На проверке'; }],
+    ['queue', 'Очередь', function(t){ return t['Статус'] === 'К работе' || t['Статус'] === 'Ждёт зависимость'; }],
+    ['hot', 'Горит', function(t){ return CLOSED.indexOf(t['Статус']) < 0 && ((t['Срок'] && t['Срок'] <= mskDate(1)) || silent(t)); }],
+    ['done', 'Готово', function(t){ return t['Статус'] === 'Готово'; }],
+    ['open', 'Все открытые', function(t){ return CLOSED.indexOf(t['Статус']) < 0 && t['Статус'] !== 'Разбита'; }]
+  ];
+  function renderTasks(){
+    $('chips').innerHTML = FILTERS.map(function(f){
+      var n = data.tasks.filter(f[2]).length;
+      return '<button class="chip' + (filter === f[0] ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + ' · ' + n + '</button>'; }).join('');
+    var f = FILTERS.filter(function(x){ return x[0] === filter; })[0] || FILTERS[0];
+    var q = query.toLowerCase();
+    var list = data.tasks.filter(f[2]).filter(function(t){
+      return !q || [t.ID, t['Задача'], t['Исполнитель'], t['Проект']].join(' ').toLowerCase().indexOf(q) >= 0; }).sort(byFresh);
+    $('tlist').innerHTML = list.length ? list.map(row).join('') : '<div class="empty">Здесь пусто.</div>';
+  }
+
+  /* ---------- карточка задачи ---------- */
+  function openTask(id){ openId = id; renderSheet(); $('sheet').classList.add('on'); $('sheet').scrollTop = 0; }
+  function closeTask(){ openId = ''; $('sheet').classList.remove('on'); }
+  function renderSheet(){
+    var t = T(openId); if (!t){ closeTask(); return; }
+    var st = t['Статус'];
+    var h = '<div class="bar"><b>' + esc(t.ID) + '</b><button class="btn" data-close>Закрыть</button></div>' +
+      '<div style="font-size:17px;font-weight:600">' + esc(t['Задача']) + '</div>' +
+      '<dl class="kv"><dt>Статус</dt><dd style="color:' + (SC[st] || 'inherit') + ';font-weight:600">' + esc(st) + '</dd>' +
+      '<dt>Исполнитель</dt><dd>' + esc(t['Исполнитель'] || 'любой свободный') + '</dd>' +
+      (t['Проверяющий'] ? '<dt>Проверяет</dt><dd>' + esc(t['Проверяющий']) + '</dd>' : '') +
+      '<dt>Проект</dt><dd>' + esc(t['Проект'] || '—') + '</dd>' +
+      '<dt>Срок</dt><dd>' + (esc(t['Срок']) || '—') + ' ' + dl(t) + '</dd>' +
+      '<dt>Обновлено</dt><dd>' + esc(t['Обновлено']) + ' · ' + esc(ago(pd(t['Обновлено']))) + '</dd>' +
+      (t['Зависит от'] ? '<dt>Зависит от</dt><dd>' + esc(t['Зависит от']) + '</dd>' : '') + '</dl>';
+    if (t['Что нужно от помощника'] && (st === 'Ждёт меня' || st === 'Нужна помощь'))
+      h += '<div class="block"><h3>Что нужно от тебя</h3><div class="text">' + link(t['Что нужно от помощника']) + '</div></div>';
+    if (t['Результат']) h += '<div class="block"><h3>Результат</h3><div class="text">' + link(t['Результат']) + '</div></div>';
+    if (t['Замечания проверки']) h += '<div class="block"><h3>Замечания проверки</h3><div class="text">' + link(t['Замечания проверки']) + '</div></div>';
+    h += '<div class="block"><h3>Критерии готовности</h3><div class="text">' + link(t['Критерии готовности'] || '—') + '</div></div>';
+    if (t['Входные данные и ссылки']) h += '<div class="block"><h3>Входные данные</h3><div class="text">' + link(t['Входные данные и ссылки']) + '</div></div>';
+    /* действия */
+    h += '<div class="block"><h3>Действия</h3>';
+    if (st === 'Приёмка' || st === 'На проверке')
+      h += '<button class="btn main wide" data-act="accept">Принять — готово</button>';
+    if (st === 'Ждёт меня' || st === 'Нужна помощь')
+      h += '<label class="f" for="s-reply">Ответ агенту</label><textarea id="s-reply" rows="3" placeholder="Что решил, что сделал, где лежит"></textarea>' +
+        '<button class="btn main wide" style="margin-top:8px" data-act="reply">Ответить и вернуть в работу</button>';
+    if (CLOSED.indexOf(st) < 0 || st === 'Готово')
+      h += '<label class="f" for="s-ret">Вернуть на доработку</label><textarea id="s-ret" rows="2" placeholder="Что исправить"></textarea>' +
+        '<button class="btn wide" style="margin-top:8px" data-act="return">Вернуть с замечанием</button>';
+    var ags = ['любой'].concat(agentNames());
+    h += '<label class="f" for="s-ag">Исполнитель</label><div class="inline"><select id="s-ag">' + ags.map(function(a){
+        return '<option' + ((t['Исполнитель'] || 'любой') === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') +
+      '</select><button class="btn" data-act="assign">Назначить</button></div>';
+    h += '<label class="f" for="s-st">Статус</label><div class="inline"><select id="s-st">' + data.statuses.map(function(s){
+        return '<option' + (st === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') +
+      '</select><button class="btn" data-act="status">Сменить</button></div>';
+    h += '<label class="f" for="s-dl">Срок</label><div class="inline"><input type="date" id="s-dl" value="' + esc(t['Срок']) + '">' +
+      '<button class="btn" data-act="deadline">Сохранить</button></div></div>';
+    $('sheet').innerHTML = h;
+  }
+  function doAct(act){
+    var t = T(openId); if (!t) return;
+    var p = { id: t.ID };
+    if (act === 'reply'){ p.text = $('s-reply').value.trim(); if (!p.text) return toast('Напиши ответ'); }
+    if (act === 'return'){ p.text = $('s-ret').value.trim(); if (!p.text) return toast('Напиши, что исправить'); }
+    if (act === 'assign') p.agent = $('s-ag').value;
+    if (act === 'status') p.status = $('s-st').value;
+    if (act === 'deadline') p.date = $('s-dl').value;
+    if (act === 'accept' && !confirm('Принять ' + t.ID + ' как готовую?')) return;
+    var btns = $('sheet').querySelectorAll('button'); btns.forEach(function(b){ b.disabled = true; });
+    call(act, p, function(err){
+      btns.forEach(function(b){ b.disabled = false; });
+      if (!err){ toast({ accept: 'Принято', reply: 'Ответ передан, задача снова в работе', 'return': 'Вернул на доработку',
+        assign: 'Исполнитель назначен', status: 'Статус изменён', deadline: 'Срок сохранён' }[act]); if (act === 'accept') closeTask(); }
     });
+  }
+
+  /* ---------- Новая ---------- */
+  function fillForm(){
+    var pr = $('n-proj'), cur = pr.value;
+    pr.innerHTML = data.projects.map(function(p){ return '<option>' + esc(p) + '</option>'; }).join('') + '<option value="__new">+ новый проект</option>';
+    if (cur) pr.value = cur; else if (data.projects.indexOf('ИЮР Маркетинг') >= 0) pr.value = 'ИЮР Маркетинг';
+    var ag = $('n-ag'), cura = ag.value;
+    ag.innerHTML = ['любой'].concat(agentNames()).map(function(a){ return '<option>' + esc(a) + '</option>'; }).join('');
+    if (cura) ag.value = cura;
+  }
+
+  /* ---------- Чат ---------- */
+  var ACT_TXT = {
+    addTask: function(a){ return 'Новая задача: ' + a.task + (a.agent && a.agent !== 'любой' ? ' → ' + a.agent : '') + (a.deadline ? ' · срок ' + a.deadline : ''); },
+    status: function(a){ return a.id + ' → статус «' + a.status + '»'; },
+    assign: function(a){ return a.id + ' → исполнитель ' + (a.agent || 'любой'); },
+    accept: function(a){ return 'Принять ' + a.id; },
+    'return': function(a){ return 'Вернуть ' + a.id + ': ' + a.text; },
+    reply: function(a){ return 'Ответить по ' + a.id + ': ' + a.text; },
+    deadline: function(a){ return 'Срок ' + a.id + ': ' + (a.date || 'снять'); }
+  };
+  function renderChat(){
+    var items = data.items.filter(function(x){ return x['Тип'] === 'чат' || x['Тип'] === 'сообщение'; });
+    var unread = items.filter(function(x){ return x['От'] !== 'Я' && x['Тип'] === 'сообщение' && x['Статус'] === 'новое'; });
+    var pending = items.filter(function(x){ return x['Тип'] === 'чат' && x['От'] !== 'Я' && x['Статус'] === 'новое'; });
+    var h = items.length ? '' : '<div class="empty">Спроси, что с задачей, или поручи диспетчеру: «поставь задачу…», «что ждёт меня?», «верни T-011.5 GPT-6».</div>';
+    if (!data.ai) h += '<div class="empty">Ключ Claude не добавлен: сообщения уходят диспетчеру в смену.</div>';
+    items.slice(-60).forEach(function(x){
+      var me = x['От'] === 'Я';
+      var shift = x['Тип'] === 'сообщение';
+      var st = me && shift ? (x['Статус'] === 'новое' ? 'ждёт смены' : 'принято') : '';
+      var acts = !me ? parse(x['Варианты']) : null;
+      var actsHtml = '';
+      if (Array.isArray(acts) && acts.length){
+        actsHtml = '<div class="acts"><b>Предлагаю изменить доску:</b><ol>' + acts.map(function(a){
+          return '<li>' + esc((ACT_TXT[a.action] || function(){ return a.action; })(a)) + '</li>'; }).join('') + '</ol>';
+        if (x['Статус'] === 'новое') actsHtml += '<div class="btns"><button class="btn main" data-acts="' + esc(x['ID']) + '" data-ok="1">Да, применить</button>' +
+          '<button class="btn" data-acts="' + esc(x['ID']) + '" data-ok="">Нет</button></div>';
+        else actsHtml += '<div class="answer">' + esc(x['Статус'] === 'применено' ? 'Применено:\n' + x['Ответ'] : 'Отклонено') + '</div>';
+        actsHtml += '</div>';
+      }
+      h += '<div class="msg ' + (me ? 'me' : 'ai') + '">' + link(x['Текст']) + actsHtml +
+        '<div class="m">' + esc(x['Создано']) + (shift ? ' · в смену' : '') + (st ? ' · ' + st : '') + (!me ? ' · ' + esc(x['От']) : '') + '</div></div>';
+    });
+    if (waiting) h += '<div class="typing">Диспетчер думает…</div>';
     $('chatlist').innerHTML = h;
-    setBadge('b-chat', unread.length);
+    setBadge('b-chat', unread.length + pending.length);
     return unread;
   }
-
-  function setBadge(id, n){ var el = $(id); el.hidden = !n; el.textContent = n || ''; }
-
-  function render(){
-    $('stamp').textContent = 'Обновлено ' + (data.at || '').slice(11);
-    renderDec(); renderInt(); var unread = renderChat();
-    if (tab === 'chat'){ markRead(unread); window.scrollTo(0, document.body.scrollHeight); }
-  }
-
   var marking = false;
   function markRead(list){
     if (marking || !list || !list.length) return;
@@ -257,41 +438,66 @@
     (function next(){
       var id = ids.shift();
       if (!id){ marking = false; return; }
-      google.script.run.withSuccessHandler(function(res){ data = JSON.parse(res); next(); })
+      google.script.run.withSuccessHandler(function(res){ data = JSON.parse(res); render(); next(); })
         .withFailureHandler(function(){ marking = false; })
         .api(initData, 'answer', JSON.stringify({ id: id, answer: 'прочитано' }));
     })();
   }
 
+  function setBadge(id, n){ var el = $(id); el.hidden = !n; el.textContent = n || ''; }
+
+  function render(){
+    $('stamp').textContent = 'Обновлено ' + (data.at || '').slice(11);
+    renderHome(); renderTasks(); fillForm(); var unread = renderChat();
+    if (openId) renderSheet();
+    if (tab === 'chat') markRead(unread);
+  }
+
+  function go(t){
+    tab = t;
+    document.querySelectorAll('nav button').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-tab') === t); });
+    ['home', 'tasks', 'new', 'chat'].forEach(function(s){ $(s).hidden = s !== t; });
+    $('composer').classList.toggle('on', t === 'chat');
+    window.scrollTo(0, t === 'chat' ? document.body.scrollHeight : 0);
+    if (t === 'chat') markRead(renderChat());
+  }
+
   /* ---------- события ---------- */
   document.querySelector('nav').addEventListener('click', function(e){
-    var b = e.target.closest('button'); if (!b) return;
-    tab = b.getAttribute('data-tab');
-    document.querySelectorAll('nav button').forEach(function(x){ x.classList.toggle('on', x === b); });
-    ['dec', 'int', 'chat'].forEach(function(t){ $(t).hidden = t !== tab; });
-    $('composer').classList.toggle('on', tab === 'chat');
-    if (tab === 'chat') render();
+    var b = e.target.closest('button'); if (b) go(b.getAttribute('data-tab'));
   });
-
   document.addEventListener('change', function(e){
     if (e.target.matches('.opt input')){
       var name = e.target.name;
       document.querySelectorAll('input[name="' + name + '"]').forEach(function(i){ i.closest('.opt').classList.toggle('on', i.checked); });
     }
+    if (e.target.id === 'n-proj') $('n-proj2').hidden = e.target.value !== '__new';
   });
+  $('q').addEventListener('input', function(){ query = this.value.trim(); renderTasks(); });
 
   document.addEventListener('click', function(e){
-    var d = e.target.closest('[data-dec]');
-    if (d){
-      var id = d.getAttribute('data-dec'), note = ($('note-' + id) || {}).value || '';
-      var ans = d.getAttribute('data-val') + (note.trim() ? '\nКомментарий: ' + note.trim() : '');
-      d.parentNode.querySelectorAll('button').forEach(function(b){ b.disabled = true; });
+    var el;
+    if ((el = e.target.closest('[data-id]'))) return openTask(el.getAttribute('data-id'));
+    if (e.target.closest('[data-close]')) return closeTask();
+    if ((el = e.target.closest('[data-act]'))) return doAct(el.getAttribute('data-act'));
+    if ((el = e.target.closest('[data-go]'))){ filter = el.getAttribute('data-go'); go('tasks'); renderTasks(); return; }
+    if ((el = e.target.closest('[data-gotab]'))) return go(el.getAttribute('data-gotab'));
+    if ((el = e.target.closest('[data-f]'))){ filter = el.getAttribute('data-f'); renderTasks(); return; }
+    if ((el = e.target.closest('[data-acts]'))){
+      var ok = !!el.getAttribute('data-ok');
+      el.parentNode.querySelectorAll('button').forEach(function(b){ b.disabled = true; });
+      call('chatActs', { id: el.getAttribute('data-acts'), ok: ok }, function(err){ if (!err) toast(ok ? 'Применено на доске' : 'Отклонено'); });
+      return;
+    }
+    if ((el = e.target.closest('[data-dec]'))){
+      var id = el.getAttribute('data-dec'), note = ($('note-' + id) || {}).value || '';
+      var ans = el.getAttribute('data-val') + (note.trim() ? '\nКомментарий: ' + note.trim() : '');
+      el.parentNode.querySelectorAll('button').forEach(function(b){ b.disabled = true; });
       call('answer', { id: id, answer: ans }, function(err){ if (!err) toast('Ответ передан диспетчеру'); });
       return;
     }
-    var s = e.target.closest('[data-intsend]');
-    if (s){
-      var iid = s.getAttribute('data-intsend');
+    if ((el = e.target.closest('[data-intsend]'))){
+      var iid = el.getAttribute('data-intsend');
       var card = document.querySelector('[data-int="' + iid + '"]');
       var item = data.items.filter(function(x){ return x['ID'] === iid; })[0];
       var spec = parse(item['Варианты']) || { questions: [] };
@@ -304,24 +510,43 @@
         out[q.q] = q.multi ? picked : picked.join('; ');
       });
       if (missing && !confirm('Без ответа вопросов: ' + missing + '. Отправить так?')) return;
-      s.disabled = true;
-      call('answer', { id: iid, answer: out }, function(err){ if (!err) toast('Ответы переданы диспетчеру'); else s.disabled = false; });
+      el.disabled = true;
+      call('answer', { id: iid, answer: out }, function(err){ if (!err) toast('Ответы переданы диспетчеру'); else el.disabled = false; });
     }
   });
 
+  $('nf').addEventListener('submit', function(e){
+    e.preventDefault();
+    var proj = $('n-proj').value === '__new' ? $('n-proj2').value.trim() : $('n-proj').value;
+    var p = { task: $('n-task').value.trim(), criteria: $('n-crit').value.trim(), inputs: $('n-in').value.trim(), project: proj,
+      priority: (document.querySelector('input[name="pr"]:checked') || {}).value || 2, agent: $('n-ag').value, profile: $('n-prof').value,
+      deadline: $('n-dl').value, parent: $('n-par').value.trim() };
+    if (!p.task || !p.criteria) return toast('Нужны задача и критерии готовности');
+    $('n-go').disabled = true;
+    call('addTask', p, function(err){
+      $('n-go').disabled = false;
+      if (!err){ ['n-task', 'n-crit', 'n-in', 'n-dl', 'n-par'].forEach(function(i){ $(i).value = ''; });
+        toast('Задача на доске'); filter = 'queue'; go('tasks'); renderTasks(); }
+    });
+  });
+
   $('sendbtn').addEventListener('click', function(){
-    var t = $('msg').value.trim(); if (!t) return;
+    var t = $('msg').value.trim(); if (!t || waiting) return;
     $('sendbtn').disabled = true;
-    call('send', { text: t }, function(err){
-      $('sendbtn').disabled = false;
-      if (!err){ $('msg').value = ''; toast('Отправлено. Ответ в ближайшую смену'); window.scrollTo(0, document.body.scrollHeight); }
+    var act = data.ai ? 'chat' : 'send';
+    if (act === 'chat'){ waiting = true;
+      data.items.push({ 'ID': 'tmp', 'От': 'Я', 'Тип': 'чат', 'Текст': t, 'Создано': 'сейчас', 'Статус': 'отвечено' }); renderChat(); }
+    $('msg').value = '';
+    window.scrollTo(0, document.body.scrollHeight);
+    call(act, { text: t }, function(err){
+      waiting = false; $('sendbtn').disabled = false;
+      if (err){ $('msg').value = t; data.items = data.items.filter(function(x){ return x['ID'] !== 'tmp'; }); renderChat(); }
+      else if (act === 'send') toast('Отправлено. Ответ в ближайшую смену');
+      window.scrollTo(0, document.body.scrollHeight);
     });
   });
 
   /* ---------- старт: initData из адреса, который Telegram передал в Apps Script ---------- */
-  /* Значение параметра Telegram из адреса. Apps Script может отдать адрес уже раскодированным:
-     тогда внутри tgWebAppData видны «=» и «&», и URLSearchParams режет его на части.
-     Поэтому берём кусок до следующего параметра tgWebApp… и раскодируем, только если он ещё закодирован. */
   function tgParam(h, name){
     var m = new RegExp('(?:^|&)' + name + '=(.*?)(?=&tgWebApp[A-Za-z]+=|$)').exec(h);
     if (!m) return '';
@@ -343,10 +568,12 @@
       if (theme.button_color){ r.setProperty('--accent', theme.button_color); r.setProperty('--accent-ink', theme.button_text_color || '#fff'); }
     }
     call('load');
-    setInterval(function(){ if (!document.hidden) call('load'); }, 60000);
+    setInterval(function(){ if (!document.hidden && !waiting) call('load'); }, 60000);
   }
   if (window.google && google.script && google.script.url){
     google.script.url.getLocation(function(loc){ start(loc.hash); });
+  } else if (window.__MOCK__) {
+    window.__MOCK__(function(fake){ window.google = { script: { run: fake } }; start(''); });
   } else {
     start(location.hash);
   }
